@@ -161,7 +161,9 @@
   "metro-runtime": "0.82.0",
   "metro-source-map": "0.82.0",
   "metro-transform-plugins": "0.82.0",
-  "metro-transform-worker": "0.82.0"
+  "metro-transform-worker": "0.82.0",
+  "@react-navigation/core": "7.11.0",
+  "@react-navigation/elements": "2.4.2"
 },
   "private": true
 }
