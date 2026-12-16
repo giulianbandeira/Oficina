@@ -1,0 +1,17 @@
+import React, { createContext, useCallback, useEffect, useRef, useState } from 'react';
+import { Client, Company, Employee, initialData, loadWorkshop, Order, Part, persistWorkshop, validateOrderStock, Workshop } from '@/services/workshop';
+interface WorkshopContextType { data: Workshop; ready: boolean; storageError: string; saveCompany: (value: Company) => void; saveClient: (value: Client) => void; saveEmployee: (value: Employee) => void; savePart: (value: Part) => void; saveOrder: (value: Order) => void; remove: (kind: 'clients' | 'employees' | 'parts' | 'orders', id: string) => void; selectEmployee: (id: string) => void }
+export const WorkshopContext = createContext<WorkshopContextType | undefined>(undefined);
+export function WorkshopProvider({ children }: { children: React.ReactNode }) {
+ const [data, setData] = useState<Workshop>(initialData); const dataRef = useRef(data); const [ready, setReady] = useState(false); const [storageError, setStorageError] = useState(''); const queue = useRef(Promise.resolve());
+ useEffect(() => { let alive = true; loadWorkshop().then(value => { if (alive) { dataRef.current = value; setData(value); } }).catch(() => { if (alive) setStorageError('Não foi possível carregar o armazenamento local.'); }).finally(() => { if (alive) setReady(true); }); return () => { alive = false; }; }, []);
+ const commit = useCallback((next: Workshop) => { dataRef.current = next; setData(next); queue.current = queue.current.then(() => persistWorkshop(next)).then(() => setStorageError('')).catch(() => setStorageError('Alterações em memória. Não foi possível salvar no dispositivo.')); }, []);
+ const saveCompany = useCallback((company: Company) => commit({ ...dataRef.current, company }), [commit]);
+ const saveClient = useCallback((value: Client) => { const d = dataRef.current; commit({ ...d, clients: d.clients.some(x => x.id === value.id) ? d.clients.map(x => x.id === value.id ? value : x) : [...d.clients, value] }); }, [commit]);
+ const saveEmployee = useCallback((value: Employee) => { const d = dataRef.current; commit({ ...d, employees: d.employees.some(x => x.id === value.id) ? d.employees.map(x => x.id === value.id ? value : x) : [...d.employees, value] }); }, [commit]);
+ const savePart = useCallback((value: Part) => { const d = dataRef.current; commit({ ...d, parts: d.parts.some(x => x.id === value.id) ? d.parts.map(x => x.id === value.id ? value : x) : [...d.parts, value] }); }, [commit]);
+ const saveOrder = useCallback((value: Order) => commit(validateOrderStock(dataRef.current, value)), [commit]);
+ const selectEmployee = useCallback((activeEmployeeId: string) => commit({ ...dataRef.current, activeEmployeeId }), [commit]);
+ const remove = useCallback((kind: 'clients' | 'employees' | 'parts' | 'orders', id: string) => { let d = dataRef.current; if (kind !== 'orders' && d.orders.some(o => kind === 'clients' ? o.clientId === id : kind === 'employees' ? o.employeeId === id : o.partId === id)) throw new Error('Este cadastro está vinculado a uma ordem de serviço.'); if (kind === 'orders') { const o = d.orders.find(x => x.id === id); d = { ...d, parts: d.parts.map(p => p.id === o?.partId ? { ...p, stock: p.stock + (o?.quantity || 0) } : p) }; } commit({ ...d, [kind]: d[kind].filter(x => x.id !== id) }); }, [commit]);
+ return <WorkshopContext.Provider value={{ data, ready, storageError, saveCompany, saveClient, saveEmployee, savePart, saveOrder, remove, selectEmployee }}>{children}</WorkshopContext.Provider>;
+}

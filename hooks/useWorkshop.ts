@@ -1,0 +1,4 @@
+import { useContext, useMemo } from 'react';
+import { WorkshopContext } from '@/contexts/WorkshopContext';
+import { totalOrder } from '@/services/workshop';
+export function useWorkshop() { const ctx = useContext(WorkshopContext); if (!ctx) throw new Error('WorkshopProvider não configurado.'); const stats = useMemo(() => { const orders = ctx.data.orders; const revenue = orders.reduce((sum, o) => sum + totalOrder(o), 0); const received = orders.reduce((sum, o) => sum + o.paid, 0); const costs = orders.reduce((sum, o) => sum + o.partCost * o.quantity, 0); return { revenue, received, costs, profit: revenue - costs, pending: revenue - received, active: orders.filter(o => o.status !== 'Entregue').length, ready: orders.filter(o => o.status === 'Pronto').length, approval: orders.filter(o => o.status === 'Aguardando aprovação').length, lowStock: ctx.data.parts.filter(p => p.stock <= p.minimum).length }; }, [ctx.data]); return { ...ctx, stats }; }
