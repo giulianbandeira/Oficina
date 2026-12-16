@@ -1,7 +1,8 @@
 {
   "expo": {
     "name": "NodzTech",
-    "slug": "onspace-app",
+    "slug": "app-assistencia",
+    "owner": "nodztech",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/logo.png",
@@ -9,9 +10,11 @@
     "userInterfaceStyle": "dark",
     "newArchEnabled": true,
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.nodztech.oficina"
     },
     "android": {
+      "package": "com.nodztech.oficina",
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/logo.png",
         "backgroundColor": "#1A1A2E"
@@ -38,6 +41,12 @@
     ],
     "experiments": {
       "typedRoutes": true
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "7611d9c9-476c-49b5-bf9e-5518eeddc76d"
+      }
     }
   }
 }
