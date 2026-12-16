@@ -8,13 +8,15 @@
       "developmentClient": true,
       "distribution": "internal"
     },
-    "preview": {
-      "distribution": "internal",
-      "node": "22.14.0",
-      "ios": {
-        "simulator": false
-      }
-    },
+   "preview": {
+  "distribution": "internal",
+  "android": {
+    "buildType": "apk"
+  },
+  "ios": {
+    "simulator": false
+  }
+},
     "production": {
       "autoIncrement": true
     }
