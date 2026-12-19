@@ -1,0 +1,38 @@
+import React, { memo } from 'react';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { StatusBar } from 'expo-status-bar';
+import { Redirect } from 'expo-router';
+import { Feather } from '@expo/vector-icons';
+import { useAccount } from '@/hooks/useAccount';
+import { Button, Field } from '@/components/ui/Controls';
+import { colors, radius, spacing } from '@/constants/theme';
+
+interface AccountScreenProps { initial?: never }
+export const AccountScreen = memo(function AccountScreen(_props: AccountScreenProps) {
+ const a = useAccount();
+ // Declarative entry into the root AuthRouter after the AuthProvider changes.
+ if (a.user && !a.loading) return <Redirect href="/" />;
+ const registration = a.mode === 'register';
+ return <SafeAreaView style={s.safe} edges={['top', 'bottom']}><StatusBar style="light" /><KeyboardAvoidingView style={s.flex} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}><ScrollView style={s.flex} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={s.content}>
+ <View style={s.brand}><View style={s.brandIcon}><Feather name="tool" size={24} color={colors.accent} /></View><Text style={s.brandName}>Nodz<Text style={s.accent}>Tech</Text></Text><View style={s.cloudLabel}><Feather name="cloud" size={16} color={colors.accent} /><Text style={s.small}>OFICINA NA NUVEM</Text></View></View>
+ <View style={s.hero}><Text style={s.eyebrow}>ASSISTÊNCIA TÉCNICA ORGANIZADA</Text><Text style={s.headline}>Sua oficina.{'\n'}Seu próximo nível.</Text><Text style={s.description}>Ordens, clientes e peças conectados à sua empresa, para cuidar de cada reparo com clareza.</Text><View style={s.hooks}><View style={s.hook}><Feather name="clipboard" size={18} color={colors.accent} /><Text style={s.hookText}>Celulares e informática</Text></View><View style={s.hook}><Feather name="shield" size={18} color={colors.success} /><Text style={s.hookText}>Dados separados por empresa</Text></View></View></View>
+ <View style={s.card}><View style={s.tabs}>{(['register', 'login'] as const).map(mode => <Pressable key={mode} accessibilityRole="button" accessibilityState={{ selected: a.mode === mode, disabled: a.pending }} disabled={a.pending} onPress={() => a.switchMode(mode)} style={({ pressed }) => [s.tab, a.mode === mode ? s.selectedTab : null, { opacity: pressed ? 0.6 : 1 }]}><Text style={[s.tabText, a.mode === mode ? s.accent : null]}>{mode === 'register' ? 'Criar conta' : 'Entrar'}</Text></Pressable>)}</View>
+ <View><Text style={s.title}>{registration ? a.codeSent ? 'Confirme seu e-mail' : 'Comece pela sua conta' : 'Acesse sua oficina'}</Text><Text style={s.description}>{registration ? a.codeSent ? 'Digite o código de 4 números enviado para seu e-mail.' : 'Crie a conta do responsável. Depois, cadastre sua empresa.' : 'Use o e-mail e a senha da sua conta.'}</Text></View>
+ <Field label="E-mail" value={a.email} onChangeText={a.setEmail} placeholder="voce@empresa.com.br" keyboardType="email-address" autoCapitalize="none" autoComplete="email" editable={!a.pending && !a.codeSent} />
+ <Field label="Senha" value={a.password} onChangeText={a.setPassword} placeholder="Mínimo de 6 caracteres" secureTextEntry autoCapitalize="none" autoComplete={registration ? 'new-password' : 'current-password'} editable={!a.pending} />
+ {registration ? <Field label="Confirmar senha" value={a.confirmation} onChangeText={a.setConfirmation} placeholder="Repita sua senha" secureTextEntry autoCapitalize="none" editable={!a.pending} /> : null}
+ {registration && a.codeSent ? <Field label="Código de verificação" value={a.otp} onChangeText={a.setOtp} placeholder="4 números" keyboardType="number-pad" autoComplete="one-time-code" maxLength={4} editable={!a.pending} /> : null}
+ {a.notice ? <View accessibilityRole="alert" style={s.notice}><Feather name="mail" size={20} color={colors.success} /><Text style={s.noticeText}>{a.notice}</Text></View> : null}
+ {a.error ? <View accessibilityRole="alert" style={s.error}><Feather name="alert-circle" size={20} color={colors.danger} /><Text style={s.errorText}>{a.error}</Text></View> : null}
+ <Button label={a.pending ? 'Aguarde...' : registration ? a.codeSent ? 'Confirmar e criar conta' : 'Enviar código de verificação' : 'Entrar na oficina'} onPress={a.submit} icon={registration ? 'arrow-right' : 'log-in'} loading={a.pending || a.loading} />
+ {registration && a.codeSent ? <><Button label="Reenviar código" onPress={a.resend} secondary disabled={a.pending} /><Text style={s.small}>O código é válido por 1 hora. Para usar outro e-mail, selecione Entrar e depois Criar conta.</Text></> : null}
+ </View><View style={s.footer}><Feather name="lock" size={16} color={colors.subtle} /><Text style={s.footerText}>Acesso autenticado · dados no OnSpace Cloud</Text></View>
+ </ScrollView></KeyboardAvoidingView></SafeAreaView>;
+});
+const s = StyleSheet.create({
+ safe: { flex: 1, backgroundColor: colors.canvas }, flex: { flex: 1 }, content: { padding: spacing.lg, paddingBottom: spacing.xl, gap: spacing.lg, width: '100%', maxWidth: 600, alignSelf: 'center' },
+ brand: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing.sm }, brandIcon: { width: 48, height: 48, borderRadius: radius.sm, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' }, brandName: { fontSize: 28, color: colors.text, fontWeight: '700', includeFontPadding: false }, accent: { color: colors.accent }, cloudLabel: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginLeft: 'auto' }, small: { color: colors.subtle, fontSize: 12, lineHeight: 20 },
+ hero: { backgroundColor: colors.primaryDark, padding: spacing.lg, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.primary }, eyebrow: { color: colors.accent, fontSize: 11, lineHeight: 18, letterSpacing: 1.3, fontWeight: '700' }, headline: { fontSize: 32, lineHeight: 40, fontWeight: '700', color: colors.text, marginTop: spacing.md, includeFontPadding: false }, description: { fontSize: 16, lineHeight: 26, color: colors.subtle, marginTop: spacing.sm }, hooks: { borderTopWidth: 1, borderColor: colors.border, marginTop: spacing.lg, paddingTop: spacing.md, gap: spacing.sm }, hook: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm }, hookText: { fontSize: 14, lineHeight: 23, color: colors.text },
+ card: { backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, padding: spacing.lg, gap: spacing.lg }, tabs: { flexDirection: 'row', borderRadius: radius.sm, padding: spacing.xs, backgroundColor: colors.canvas, gap: spacing.xs }, tab: { flex: 1, minHeight: 48, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center' }, selectedTab: { backgroundColor: colors.primarySoft }, tabText: { fontSize: 16, fontWeight: '600', color: colors.subtle }, title: { fontSize: 22, fontWeight: '700', color: colors.text, includeFontPadding: false }, notice: { flexDirection: 'row', gap: spacing.sm, backgroundColor: colors.successSoft, borderRadius: radius.sm, padding: spacing.md }, noticeText: { fontSize: 16, lineHeight: 26, color: colors.success, flex: 1 }, error: { flexDirection: 'row', gap: spacing.sm, backgroundColor: colors.dangerSoft, borderRadius: radius.sm, padding: spacing.md }, errorText: { fontSize: 16, lineHeight: 26, color: colors.danger, flex: 1 }, footer: { flexDirection: 'row', gap: spacing.sm, alignItems: 'center', justifyContent: 'center' }, footerText: { fontSize: 12, lineHeight: 20, color: colors.subtle, flexShrink: 1 }
+});
